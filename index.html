@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>im nothing like yall😎😭😭😭</title>
+
+<style>
+body{
+    background:#fff;
+    font-family:monospace;
+    padding:20px;
+}
+
+textarea{
+    width:300px;
+    height:80px;
+}
+
+canvas{
+    border:1px solid black;
+    width:240px;
+    height:240px;
+    image-rendering:pixelated;
+    display:block;
+    margin-top:10px;
+}
+
+button{
+    margin-top:5px;
+}
+
+#out{
+    margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<h3>24th cipher</h3>
+
+<textarea id="text"></textarea>
+
+<br>
+
+<button onclick="hideText()">
+encode
+</button>
+
+<button onclick="saveImg()">
+save the image
+</button>
+
+<br><br>
+
+<input type="file" id="file">
+
+<button onclick="loadImg()">
+decode
+</button>
+
+<div id="out"></div>
+
+<canvas id="c" width="240" height="240"></canvas>
+
+<script>
+
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+
+function bg(){
+
+    for(let y=0;y<240;y++){
+
+        for(let x=0;x<240;x++){
+
+            let n = Math.random()*255;
+
+            ctx.fillStyle =
+                `rgb(${n},255,${n})`;
+
+            ctx.fillRect(x,y,1,1);
+        }
+    }
+}
+
+bg();
+
+
+function toBin(t){
+
+    let b = "";
+
+    for(let i=0;i<t.length;i++){
+
+        b += t.charCodeAt(i)
+            .toString(2)
+            .padStart(8,"0");
+    }
+
+    b += "1111111111111110";
+
+    return b;
+}
+
+
+function toText(b){
+
+    let end =
+        b.indexOf(
+            "1111111111111110"
+        );
+
+    if(end !== -1){
+
+        b = b.substring(0,end);
+    }
+
+    let t = "";
+
+    for(let i=0;i<b.length;i+=8){
+
+        let byte =
+            b.substr(i,8);
+
+        if(byte.length < 8) break;
+
+        t += String.fromCharCode(
+            parseInt(byte,2)
+        );
+    }
+
+    return t;
+}
+
+
+function hideText(){
+
+    bg();
+
+    let text =
+        document.getElementById("text").value;
+
+    let bin =
+        toBin(text);
+
+    let img =
+        ctx.getImageData(0,0,240,240);
+
+    let d = img.data;
+
+    for(let i=0;i<bin.length;i++){
+
+        d[i*4] =
+            (d[i*4] & 254) |
+            parseInt(bin[i]);
+    }
+
+    ctx.putImageData(img,0,0);
+
+    alert("the message has been encoded");
+}
+
+
+function saveImg(){
+
+    let a =
+        document.createElement("a");
+
+    a.href =
+        canvas.toDataURL();
+
+    a.download =
+        "encoded.png";
+
+    a.click();
+}
+
+
+function loadImg(){
+
+    let file =
+        document.getElementById("file")
+        .files[0];
+
+    let r =
+        new FileReader();
+
+    r.onload = function(e){
+
+        let img =
+            new Image();
+
+        img.onload = function(){
+
+            ctx.drawImage(
+                img,
+                0,
+                0,
+                240,
+                240
+            );
+
+            decode();
+        };
+
+        img.src = e.target.result;
+    };
+
+    r.readAsDataURL(file);
+}
+
+
+function decode(){
+
+    let img =
+        ctx.getImageData(0,0,240,240);
+
+    let d = img.data;
+
+    let b = "";
+
+    for(let i=0;i<240*240;i++){
+
+        b +=
+            (d[i*4] & 1);
+    }
+
+    document.getElementById("out")
+        .innerText =
+        toText(b);
+}
+
+</script>
+
+</body>
+</html>
